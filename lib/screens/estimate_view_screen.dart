@@ -471,7 +471,7 @@ class _EstimateViewScreenState extends State<EstimateViewScreen> {
         if (cityLine.isNotEmpty) Text(cityLine),
         if (zipLine.isNotEmpty) Text(zipLine),
         if (f('phone').isNotEmpty) Text('Phone: ${f('phone')}'),
-        if (f('vat').isNotEmpty) Text('VAT: ${f('vat')}'),
+        if (f('vat').isNotEmpty) Text('GSTIN: ${f('vat')}'),
       ]),
     );
   }

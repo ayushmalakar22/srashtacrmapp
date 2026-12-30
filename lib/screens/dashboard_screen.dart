@@ -5,6 +5,9 @@ import '../services/api_service.dart';
 import '../widgets/animated_entry.dart';
 import '../widgets/app_drawer.dart';
 import '../widgets/currency_selector.dart';
+import 'collections_screen.dart';
+import 'customers_screen.dart';
+import 'invoices_screen.dart';
 
 class DashboardScreen extends StatefulWidget {
   const DashboardScreen({super.key});
@@ -53,6 +56,15 @@ class _DashboardScreenState extends State<DashboardScreen> {
       }
     }
   }
+
+  /// Opens the list behind a card, then reloads the totals on return.
+  void _open(Widget screen) {
+    Navigator.push(context, MaterialPageRoute(builder: (_) => screen))
+        .then((_) => _fetchStats());
+  }
+
+  void _openInvoices(String status, String title) => _open(InvoicesScreen(
+      initialStatus: status, currencyId: _currencyId, title: title));
 
   String get _greeting {
     final hour = DateTime.now().hour;
@@ -177,11 +189,14 @@ class _DashboardScreenState extends State<DashboardScreen> {
     final cards = <_Stat>[
       if (s.containsKey('total_active_customers'))
         _Stat('Active Customers', s['total_active_customers'],
-            Icons.people_alt_outlined, theme.colorScheme.primary),
+            Icons.people_alt_outlined, theme.colorScheme.primary,
+            onTap: () => _open(const CustomersScreen(initialStatus: '1'))),
       if (s.containsKey('collected_this_month'))
         _Stat('Collected this month', s['collected_this_month'],
             Icons.payments_outlined, const Color(0xFF0F9D58),
-            money: true, symbol: sym),
+            money: true,
+            symbol: sym,
+            onTap: () => _open(CollectionsScreen(currencyId: _currencyId))),
       if (s.containsKey('unpaid_invoices_count')) ...[
         _Stat(
             '${s['unpaid_invoices_count']} Unpaid Invoices',
@@ -189,28 +204,32 @@ class _DashboardScreenState extends State<DashboardScreen> {
             Icons.receipt_long_outlined,
             const Color(0xFFF9AB00),
             money: true,
-            symbol: sym),
+            symbol: sym,
+            onTap: () => _openInvoices('open', 'Unpaid Invoices')),
         _Stat(
             '${s['paid_invoices_count']} Paid Invoices',
             s['paid_invoices_amount'],
             Icons.check_circle_outline,
             const Color(0xFF34A853),
             money: true,
-            symbol: sym),
+            symbol: sym,
+            onTap: () => _openInvoices('2', 'Paid Invoices')),
         _Stat(
             '${s['overdue_invoices_count']} Overdue Invoices',
             s['overdue_invoices_amount'],
             Icons.warning_amber_rounded,
             theme.colorScheme.error,
             money: true,
-            symbol: sym),
+            symbol: sym,
+            onTap: () => _openInvoices('4', 'Overdue Invoices')),
         _Stat(
             '${s['draft_invoices_count']} Draft Invoices',
             s['draft_invoices_amount'],
             Icons.edit_document,
             Colors.grey.shade600,
             money: true,
-            symbol: sym),
+            symbol: sym,
+            onTap: () => _openInvoices('6', 'Draft Invoices')),
       ],
     ];
 
@@ -238,14 +257,18 @@ class _DashboardScreenState extends State<DashboardScreen> {
   }
 
   Widget _buildStatCard(_Stat stat) {
-    return Container(
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: Colors.white,
+    return Material(
+      color: Colors.white,
+      clipBehavior: Clip.antiAlias,
+      shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: const Color(0xFFE6E8EC)),
+        side: const BorderSide(color: Color(0xFFE6E8EC)),
       ),
-      child: Column(
+      child: InkWell(
+        onTap: stat.onTap,
+        child: Padding(
+          padding: const EdgeInsets.all(16),
+          child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Container(
@@ -267,6 +290,8 @@ class _DashboardScreenState extends State<DashboardScreen> {
                 fontWeight: FontWeight.w500),
           ),
         ],
+      ),
+        ),
       ),
     );
   }
@@ -293,8 +318,9 @@ class _Stat {
   final Color color;
   final bool money;
   final String symbol;
+  final VoidCallback onTap;
   const _Stat(this.title, this.value, this.icon, this.color,
-      {this.money = false, this.symbol = '\$'});
+      {required this.onTap, this.money = false, this.symbol = '\$'});
 }
 
 /// Number that counts up from zero when it first appears.

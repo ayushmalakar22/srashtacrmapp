@@ -16,7 +16,9 @@ import '../widgets/paged_footer.dart';
 import '../widgets/sort_button.dart';
 
 class CustomersScreen extends StatefulWidget {
-  const CustomersScreen({super.key});
+  /// '1' when opened from the dashboard's Active Customers card.
+  final String? initialStatus;
+  const CustomersScreen({super.key, this.initialStatus});
 
   @override
   State<CustomersScreen> createState() => _CustomersScreenState();
@@ -35,7 +37,7 @@ class _CustomersScreenState extends State<CustomersScreen> {
   final _search = TextEditingController();
   final _scroll = ScrollController();
   Timer? _debounce;
-  String? _statusFilter; // '1' active, '0' inactive, null = all
+  late String? _statusFilter = widget.initialStatus; // '1' active, '0' inactive, null = all
   String? _groupFilter; // customer group id, null = all
   List _groups = [];
   Map<String, dynamic>? _summary;
@@ -126,9 +128,11 @@ class _CustomersScreenState extends State<CustomersScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      drawer: const AppDrawer(),
+      drawer: widget.initialStatus == null ? const AppDrawer() : null,
       appBar: AppBar(
-        title: const Text('Customers'),
+        title: Text(widget.initialStatus == null
+            ? 'Customers'
+            : 'Active Customers'),
       ),
       body: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,

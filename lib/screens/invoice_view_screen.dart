@@ -481,7 +481,7 @@ class _InvoiceViewScreenState extends State<InvoiceViewScreen> {
           if (cityLine.isNotEmpty) Text(cityLine),
           if (zipCountryLine.isNotEmpty) Text(zipCountryLine),
           if (phone.isNotEmpty) Text('Phone: $phone'),
-          if (vat.isNotEmpty) Text('VAT: $vat'),
+          if (vat.isNotEmpty) Text('GSTIN: $vat'),
         ],
       ),
     );

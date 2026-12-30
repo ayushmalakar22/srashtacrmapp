@@ -13,6 +13,9 @@ Future<Map?> showItemPicker(
   required double Function(Map item) rateOf,
   bool canCreate = false,
 }) {
+  // a new item's main rate is in the base currency, whatever the invoice uses
+  var baseSymbol = symbol;
+  var currencies = [];
   return showPagedPicker(
     context,
     title: 'Select Item',
@@ -21,6 +24,8 @@ Future<Map?> showItemPicker(
       final res = await ApiService.getItems(
           offset: offset, limit: limit, search: search);
       if (res['status'] != true) return res;
+      baseSymbol = (res['data']['currency_symbol'] ?? symbol).toString();
+      currencies = res['data']['currencies'] ?? [];
       return {
         'status': true,
         'data': res['data']['items'],
@@ -41,7 +46,10 @@ Future<Map?> showItemPicker(
                     isScrollControlled: true,
                     useSafeArea: true,
                     showDragHandle: true,
-                    builder: (_) => ItemSheet(taxes: taxes, symbol: symbol),
+                    builder: (_) => ItemSheet(
+                        taxes: taxes,
+                        symbol: baseSymbol,
+                        currencies: currencies),
                   );
                   if (res == null || res == true) return;
                   // fetch the new item with all its columns, then use it

@@ -408,6 +408,19 @@ class ApiService {
     return jsonDecode(response.body);
   }
 
+  /// One page of this month's payments, as counted by the dashboard card.
+  static Future<Map<String, dynamic>> getCollections(
+      {int limit = 30, int offset = 0, String? currency}) async {
+    final headers = await _getHeaders();
+    final uri = Uri.parse('$baseUrl/collections').replace(queryParameters: {
+      'limit': '$limit',
+      'offset': '$offset',
+      if (currency != null) 'currency': currency,
+    });
+    final response = await _get(uri, headers: headers);
+    return jsonDecode(response.body);
+  }
+
   // --- CUSTOMERS ---
   /// One page of customers; the API answers `{data, total}`. [status] is
   /// '1' (active) or '0' (inactive).
@@ -654,6 +667,7 @@ class ApiService {
     String? to,
     String? client,
     String? sort,
+    String? currency,
   }) async {
     final headers = await _getHeaders();
     final uri = Uri.parse('$baseUrl/invoices').replace(queryParameters: {
@@ -665,6 +679,7 @@ class ApiService {
       if (from != null) 'from': from,
       if (to != null) 'to': to,
       if (client != null) 'client': client,
+      if (currency != null) 'currency': currency,
     });
     final response = await _get(uri, headers: headers);
     return jsonDecode(response.body);

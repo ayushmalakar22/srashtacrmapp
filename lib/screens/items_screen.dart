@@ -23,6 +23,7 @@ class _ItemsScreenState extends State<ItemsScreen> {
   Timer? _debounce;
   List _taxes = [];
   String _symbol = '\$';
+  List _currencies = [];
 
   /// The API wraps the rows with the tax list and currency; keep those and
   /// hand just the rows to the paged list.
@@ -32,6 +33,7 @@ class _ItemsScreenState extends State<ItemsScreen> {
     if (res['status'] != true) return res;
     final data = res['data'];
     _taxes = data['taxes'] ?? [];
+    _currencies = data['currencies'] ?? [];
     _symbol = (data['currency_symbol'] ?? '\$').toString();
     return {'status': true, 'data': data['items'], 'total': res['total']};
   }
@@ -77,6 +79,7 @@ class _ItemsScreenState extends State<ItemsScreen> {
           item: item,
           taxes: _taxes,
           symbol: _symbol,
+          currencies: _currencies,
           canDelete: auth.canDeleteItem),
     );
     if (saved != null) _fetch();

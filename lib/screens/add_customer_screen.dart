@@ -583,12 +583,14 @@ class _AddCustomerScreenState extends State<AddCustomerScreen>
             children: [
               TextFormField(
                 controller: _companyController,
+                readOnly: widget.readOnly,
                 decoration: _inputDecor('Company *'),
                 validator: (value) =>
                     value == null || value.isEmpty ? 'Required' : null,
               ),
               TextFormField(
                 controller: _phoneController,
+                readOnly: widget.readOnly,
                 keyboardType: TextInputType.text,
                 decoration: _inputDecor('Phone'),
               ),
@@ -601,11 +603,13 @@ class _AddCustomerScreenState extends State<AddCustomerScreen>
             children: [
               TextFormField(
                 controller: _addressController,
+                readOnly: widget.readOnly,
                 maxLines: 2,
                 decoration: _inputDecor('Address'),
               ),
               TextFormField(
                 controller: _cityController,
+                readOnly: widget.readOnly,
                 decoration: _inputDecor('City'),
               ),
               Row(
@@ -613,6 +617,7 @@ class _AddCustomerScreenState extends State<AddCustomerScreen>
                   Expanded(
                     child: TextFormField(
                       controller: _stateController,
+                      readOnly: widget.readOnly,
                       decoration: _inputDecor('State'),
                     ),
                   ),
@@ -620,12 +625,13 @@ class _AddCustomerScreenState extends State<AddCustomerScreen>
                   Expanded(
                     child: TextFormField(
                       controller: _zipController,
+                      readOnly: widget.readOnly,
                       decoration: _inputDecor('Zip Code'),
                     ),
                   ),
                 ],
               ),
-              SearchableSelectField(
+              IgnorePointer(ignoring: widget.readOnly, child: SearchableSelectField(
                 label: 'Country',
                 decoration: _inputDecor('Country'),
                 options: _countries
@@ -634,7 +640,7 @@ class _AddCustomerScreenState extends State<AddCustomerScreen>
                     .toList(),
                 value: _selectedCountry,
                 onChanged: (val) => setState(() => _selectedCountry = val),
-              ),
+              )),
             ],
           ),
           Theme(
@@ -660,11 +666,13 @@ class _AddCustomerScreenState extends State<AddCustomerScreen>
                 const SizedBox(height: 8),
                 TextFormField(
                   controller: _vatController,
-                  decoration: _inputDecor('VAT Number'),
+                  readOnly: widget.readOnly,
+                  decoration: _inputDecor('GST Number'),
                 ),
                 const SizedBox(height: 16),
                 TextFormField(
                   controller: _websiteController,
+                  readOnly: widget.readOnly,
                   keyboardType: TextInputType.url,
                   decoration: _inputDecor('Website'),
                 ),
@@ -674,7 +682,7 @@ class _AddCustomerScreenState extends State<AddCustomerScreen>
                   children: [
                     Expanded(
                       child: InkWell(
-                        onTap: () {
+                        onTap: widget.readOnly ? null : () {
                           _showMultiSelectDialog(
                               'Select Groups', _groups, _selectedGroups,
                               (newSelection) {
@@ -683,7 +691,9 @@ class _AddCustomerScreenState extends State<AddCustomerScreen>
                         },
                         child: InputDecorator(
                           decoration: _inputDecor('Groups').copyWith(
-                            suffixIcon: const Icon(Icons.arrow_drop_down),
+                            suffixIcon: widget.readOnly
+                                ? null
+                                : const Icon(Icons.arrow_drop_down),
                           ),
                           child: Text(
                             _selectedGroups.isEmpty
@@ -701,7 +711,8 @@ class _AddCustomerScreenState extends State<AddCustomerScreen>
                         ),
                       ),
                     ),
-                    const SizedBox(width: 8),
+                    if (!widget.readOnly) const SizedBox(width: 8),
+                    if (!widget.readOnly)
                     Container(
                       decoration: BoxDecoration(
                         border: Border.all(color: Colors.grey.shade400),
@@ -718,7 +729,7 @@ class _AddCustomerScreenState extends State<AddCustomerScreen>
                   ],
                 ),
                 const SizedBox(height: 16),
-                SearchableSelectField(
+                IgnorePointer(ignoring: widget.readOnly, child: SearchableSelectField(
                   label: 'Currency',
                   decoration: _inputDecor('Currency'),
                   options: _currencies
@@ -727,9 +738,9 @@ class _AddCustomerScreenState extends State<AddCustomerScreen>
                       .toList(),
                   value: _selectedCurrency,
                   onChanged: (val) => setState(() => _selectedCurrency = val),
-                ),
+                )),
                 const SizedBox(height: 16),
-                SearchableSelectField(
+                IgnorePointer(ignoring: widget.readOnly, child: SearchableSelectField(
                   label: 'Default Language',
                   decoration: _inputDecor('Default Language'),
                   options: _languages
@@ -738,9 +749,9 @@ class _AddCustomerScreenState extends State<AddCustomerScreen>
                       .toList(),
                   value: _selectedLanguage,
                   onChanged: (val) => setState(() => _selectedLanguage = val),
-                ),
+                )),
                 const SizedBox(height: 16),
-                const Text(
+                if (!widget.readOnly) const Text(
                   'Billing/shipping address is filled in automatically from the address above unless you override it here.',
                   style: TextStyle(color: Colors.grey, fontSize: 12),
                 ),
@@ -766,12 +777,14 @@ class _AddCustomerScreenState extends State<AddCustomerScreen>
         const SizedBox(height: 8),
         TextFormField(
           controller: _billingStreetController,
+          readOnly: widget.readOnly,
           maxLines: 2,
           decoration: _inputDecor('Street'),
         ),
         const SizedBox(height: 16),
         TextFormField(
           controller: _billingCityController,
+          readOnly: widget.readOnly,
           decoration: _inputDecor('City'),
         ),
         const SizedBox(height: 16),
@@ -780,6 +793,7 @@ class _AddCustomerScreenState extends State<AddCustomerScreen>
             Expanded(
               child: TextFormField(
                 controller: _billingStateController,
+                readOnly: widget.readOnly,
                 decoration: _inputDecor('State'),
               ),
             ),
@@ -787,13 +801,14 @@ class _AddCustomerScreenState extends State<AddCustomerScreen>
             Expanded(
               child: TextFormField(
                 controller: _billingZipController,
+                readOnly: widget.readOnly,
                 decoration: _inputDecor('Zip Code'),
               ),
             ),
           ],
         ),
         const SizedBox(height: 16),
-        SearchableSelectField(
+        IgnorePointer(ignoring: widget.readOnly, child: SearchableSelectField(
           label: 'Country',
           decoration: _inputDecor('Country'),
           options: _countries
@@ -802,7 +817,7 @@ class _AddCustomerScreenState extends State<AddCustomerScreen>
               .toList(),
           value: _billingCountry,
           onChanged: (val) => setState(() => _billingCountry = val),
-        ),
+        )),
         const SizedBox(height: 32),
         Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -812,7 +827,7 @@ class _AddCustomerScreenState extends State<AddCustomerScreen>
                     fontSize: 18,
                     fontWeight: FontWeight.bold,
                     color: Colors.blue)),
-            TextButton.icon(
+            if (!widget.readOnly) TextButton.icon(
               onPressed: _copyBillingToShipping,
               icon: const Icon(Icons.copy, size: 16),
               label: const Text('Copy Billing'),
@@ -823,12 +838,14 @@ class _AddCustomerScreenState extends State<AddCustomerScreen>
         const SizedBox(height: 8),
         TextFormField(
           controller: _shippingStreetController,
+          readOnly: widget.readOnly,
           maxLines: 2,
           decoration: _inputDecor('Street'),
         ),
         const SizedBox(height: 16),
         TextFormField(
           controller: _shippingCityController,
+          readOnly: widget.readOnly,
           decoration: _inputDecor('City'),
         ),
         const SizedBox(height: 16),
@@ -837,6 +854,7 @@ class _AddCustomerScreenState extends State<AddCustomerScreen>
             Expanded(
               child: TextFormField(
                 controller: _shippingStateController,
+                readOnly: widget.readOnly,
                 decoration: _inputDecor('State'),
               ),
             ),
@@ -844,13 +862,14 @@ class _AddCustomerScreenState extends State<AddCustomerScreen>
             Expanded(
               child: TextFormField(
                 controller: _shippingZipController,
+                readOnly: widget.readOnly,
                 decoration: _inputDecor('Zip Code'),
               ),
             ),
           ],
         ),
         const SizedBox(height: 16),
-        SearchableSelectField(
+        IgnorePointer(ignoring: widget.readOnly, child: SearchableSelectField(
           label: 'Country',
           decoration: _inputDecor('Country'),
           options: _countries
@@ -859,7 +878,7 @@ class _AddCustomerScreenState extends State<AddCustomerScreen>
               .toList(),
           value: _shippingCountry,
           onChanged: (val) => setState(() => _shippingCountry = val),
-        ),
+        )),
       ],
     );
   }
@@ -891,7 +910,8 @@ class _AddCustomerScreenState extends State<AddCustomerScreen>
                         },
                       ),
                     ),
-                    const SizedBox(width: 12),
+                    if (!widget.readOnly) const SizedBox(width: 12),
+                    if (!widget.readOnly)
                     ElevatedButton.icon(
                       onPressed: _handleAssignAdmins,
                       icon: const Icon(Icons.person_add),
@@ -925,7 +945,7 @@ class _AddCustomerScreenState extends State<AddCustomerScreen>
                             title: Text(admin['full_name'] ?? 'Unknown'),
                             subtitle: Text(
                                 'Assigned on: ${admin['date_assigned'] ?? ''}'),
-                            trailing: IconButton(
+                            trailing: widget.readOnly ? null : IconButton(
                               icon: const Icon(Icons.delete, color: Colors.red),
                               onPressed: () =>
                                   _removeAdmin(admin['staff_id'].toString()),

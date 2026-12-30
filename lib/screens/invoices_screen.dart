@@ -19,7 +19,19 @@ class InvoicesScreen extends StatefulWidget {
   /// Set to show only one customer's invoices (opened from the Customers list).
   final String? clientId;
   final String? clientName;
-  const InvoicesScreen({super.key, this.clientId, this.clientName});
+
+  /// Set when opened from a dashboard card: start on that status, only for
+  /// the dashboard's currency.
+  final String? initialStatus;
+  final String? currencyId;
+  final String? title;
+  const InvoicesScreen(
+      {super.key,
+      this.clientId,
+      this.clientName,
+      this.initialStatus,
+      this.currencyId,
+      this.title});
 
   @override
   State<InvoicesScreen> createState() => _InvoicesScreenState();
@@ -36,11 +48,12 @@ class _InvoicesScreenState extends State<InvoicesScreen> {
             to: _dateFilter.toYmd,
             client: widget.clientId,
             sort: _sort,
+            currency: widget.currencyId,
           ));
   final TextEditingController _searchController = TextEditingController();
   final ScrollController _scroll = ScrollController();
   Timer? _debounce;
-  String? _statusFilter; // effective status code, null = all
+  late String? _statusFilter = widget.initialStatus; // null = all
   DateFilter _dateFilter = DateFilter.all;
   String _sort = 'newest';
 
@@ -86,13 +99,15 @@ class _InvoicesScreenState extends State<InvoicesScreen> {
     super.dispose();
   }
 
-  static const _statusOptions = [
-    FilterOption(null, 'All'),
-    FilterOption('1', 'Unpaid'),
-    FilterOption('3', 'Partial'),
-    FilterOption('4', 'Overdue'),
-    FilterOption('2', 'Paid'),
-    FilterOption('6', 'Draft'),
+  List<FilterOption> get _statusOptions => [
+    const FilterOption(null, 'All'),
+    // unpaid + partly paid together, as the dashboard counts them
+    if (widget.initialStatus == 'open') const FilterOption('open', 'To collect'),
+    const FilterOption('1', 'Unpaid'),
+    const FilterOption('3', 'Partial'),
+    const FilterOption('4', 'Overdue'),
+    const FilterOption('2', 'Paid'),
+    const FilterOption('6', 'Draft'),
   ];
 
   /// Waits for a pause in typing, then asks the server again.
@@ -229,9 +244,11 @@ class _InvoicesScreenState extends State<InvoicesScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       // opened from a customer: plain back arrow instead of the side menu
-      drawer: widget.clientId == null ? const AppDrawer() : null,
+      drawer: widget.clientId == null && widget.title == null
+          ? const AppDrawer()
+          : null,
       appBar: AppBar(
-        title: Text(widget.clientName ?? 'Invoices'),
+        title: Text(widget.title ?? widget.clientName ?? 'Invoices'),
       ),
       body: Column(
         children: [
@@ -436,7 +453,17 @@ class _InvoicesScreenState extends State<InvoicesScreen> {
                                                             fontWeight:
                                                                 FontWeight.bold,
                                                             fontSize: 16)),
-                                                    Text('Total',
+                                                    Text(
+                                                        invoice['balance'] !=
+                                                                    null &&
+                                                                invoice['balance']
+                                                                        .toString() !=
+                                                                    double.tryParse(invoice['total']
+                                                                            .toString())
+                                                                        ?.toStringAsFixed(
+                                                                            2)
+                                                            ? 'Due ${invoice['symbol'] ?? '\$'}${invoice['balance']}'
+                                                            : 'Total',
                                                         style: TextStyle(
                                                             color: Colors
                                                                 .grey.shade600,

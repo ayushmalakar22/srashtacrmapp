@@ -9,13 +9,17 @@ class ItemSheet extends StatefulWidget {
   final Map<String, dynamic>? item;
   final List taxes;
   final bool canDelete;
-  final String symbol;
+  final String symbol; // base currency
+
+  /// The other currencies, each with an optional rate of its own.
+  final List currencies;
 
   const ItemSheet(
       {super.key,
       this.item,
       required this.taxes,
       this.symbol = '\$',
+      this.currencies = const [],
       this.canDelete = false});
 
   @override
@@ -35,7 +39,18 @@ class _ItemSheetState extends State<ItemSheet> {
     for (final k in ['tax', 'tax2'])
       if (widget.item?[k] != null) widget.item![k].toString(),
   };
+  late final Map<String, TextEditingController> _otherRates = {
+    for (final c in widget.currencies)
+      c['id'].toString(): TextEditingController(
+          text: _rateText(widget.item?['rate_currency_${c['id']}'])),
+  };
   bool _saving = false;
+
+  /// Empty when no rate is set for that currency.
+  static String _rateText(Object? v) {
+    final d = double.tryParse('${v ?? ''}') ?? 0;
+    return d == 0 ? '' : d.toString();
+  }
 
   bool get _isEdit => widget.item != null;
 
@@ -44,6 +59,9 @@ class _ItemSheetState extends State<ItemSheet> {
     _name.dispose();
     _rate.dispose();
     _unit.dispose();
+    for (final c in _otherRates.values) {
+      c.dispose();
+    }
     super.dispose();
   }
 
@@ -76,6 +94,12 @@ class _ItemSheetState extends State<ItemSheet> {
     final rate = double.tryParse(_rate.text.trim());
     if (_name.text.trim().isEmpty) return _toast('Enter the item name');
     if (rate == null || rate < 0) return _toast('Enter a valid rate');
+    for (final c in widget.currencies) {
+      final text = _otherRates[c['id'].toString()]!.text.trim();
+      if (text.isNotEmpty && (double.tryParse(text) ?? -1) < 0) {
+        return _toast('Enter a valid ${c['name']} rate');
+      }
+    }
     _run(
       () => ApiService.saveItem({
         if (_isEdit) 'id': widget.item!['id'],
@@ -83,6 +107,9 @@ class _ItemSheetState extends State<ItemSheet> {
         'rate': rate,
         'unit': _unit.text.trim(),
         'taxes': _taxIds.toList(),
+        'rates': {
+          for (final e in _otherRates.entries) e.key: e.value.text.trim(),
+        },
       }),
       'Failed to save item',
     );
@@ -164,6 +191,24 @@ class _ItemSheetState extends State<ItemSheet> {
                 ),
               ],
             ),
+            if (widget.currencies.isNotEmpty) ...[
+              const SizedBox(height: 16),
+              Text('Rate in other currencies (optional)',
+                  style: TextStyle(
+                      color: Colors.grey.shade700,
+                      fontWeight: FontWeight.w600)),
+              for (final c in widget.currencies) ...[
+                const SizedBox(height: 8),
+                TextField(
+                  controller: _otherRates[c['id'].toString()],
+                  keyboardType:
+                      const TextInputType.numberWithOptions(decimal: true),
+                  decoration: InputDecoration(
+                      labelText: 'Rate - ${c['name']}',
+                      prefixText: '${c['symbol']} '),
+                ),
+              ],
+            ],
             if (widget.taxes.isNotEmpty) ...[
               const SizedBox(height: 16),
               Text('Tax',
