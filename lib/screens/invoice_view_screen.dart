@@ -10,6 +10,7 @@ import '../widgets/animated_entry.dart';
 import '../widgets/empty_state.dart';
 import '../widgets/record_payment_sheet.dart';
 import 'add_invoice_screen.dart';
+import '../utils/live_refresh.dart';
 
 class InvoiceViewScreen extends StatefulWidget {
   final String invoiceId;
@@ -20,7 +21,11 @@ class InvoiceViewScreen extends StatefulWidget {
   State<InvoiceViewScreen> createState() => _InvoiceViewScreenState();
 }
 
-class _InvoiceViewScreenState extends State<InvoiceViewScreen> {
+class _InvoiceViewScreenState extends State<InvoiceViewScreen>
+    with LiveRefresh<InvoiceViewScreen> {
+  @override
+  void onDataChanged() => _fetchInvoice(silent: true);
+
   bool _isLoading = true;
   Map<String, dynamic>? _invoice;
   Map<String, dynamic>? _payments;
@@ -31,8 +36,8 @@ class _InvoiceViewScreenState extends State<InvoiceViewScreen> {
     _fetchInvoice();
   }
 
-  Future<void> _fetchInvoice() async {
-    setState(() => _isLoading = true);
+  Future<void> _fetchInvoice({bool silent = false}) async {
+    if (!silent) setState(() => _isLoading = true);
     try {
       final results = await Future.wait([
         ApiService.getInvoice(widget.invoiceId),
@@ -45,7 +50,7 @@ class _InvoiceViewScreenState extends State<InvoiceViewScreen> {
           _payments = results[1]['status'] == true ? results[1]['data'] : null;
         });
       } else {
-        if (mounted) {
+        if (mounted && !silent) {
           ScaffoldMessenger.of(context).showSnackBar(
               const SnackBar(content: Text('Failed to load invoice')));
         }
@@ -138,6 +143,17 @@ class _InvoiceViewScreenState extends State<InvoiceViewScreen> {
         ScaffoldMessenger.of(context)
             .showSnackBar(SnackBar(content: Text('Error: $e')));
     }
+  }
+
+  Future<void> _viewPdf() async {
+    if (_invoice == null) return;
+    final num = '${_invoice!['prefix'] ?? ''}${_invoice!['number'] ?? ''}';
+    await viewDocumentPdf(
+      context,
+      endpoint: 'invoice_pdf',
+      id: widget.invoiceId,
+      fileName: num.isEmpty ? 'Invoice' : num,
+    );
   }
 
   Future<void> _downloadPdf() async {
@@ -441,7 +457,9 @@ class _InvoiceViewScreenState extends State<InvoiceViewScreen> {
           if ((_invoice!['client_phone'] ?? '').toString().trim().isNotEmpty)
             _actionButton(
                 Icons.call_rounded, 'Call', const Color(0xFF1E88E5), _call),
-          _actionButton(Icons.picture_as_pdf_rounded, 'PDF',
+          _actionButton(Icons.visibility_rounded, 'View PDF',
+              const Color(0xFF7C3AED), _viewPdf),
+          _actionButton(Icons.picture_as_pdf_rounded, 'Share PDF',
               const Color(0xFFF57C00), _downloadPdf),
         ],
       ),
@@ -680,7 +698,7 @@ class _InvoiceViewScreenState extends State<InvoiceViewScreen> {
         ],
       ),
       body: RefreshIndicator(
-        onRefresh: _fetchInvoice,
+        onRefresh: () => _fetchInvoice(silent: true),
         child: ListView(
           physics: const AlwaysScrollableScrollPhysics(),
           padding: const EdgeInsets.all(16),

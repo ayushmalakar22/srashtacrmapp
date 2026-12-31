@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
@@ -195,8 +196,22 @@ class ApiService {
       _send(url, headers, (u, h) => _client.get(u, headers: h));
 
   static Future<http.Response> _post(Uri url,
-          {Map<String, String>? headers, Object? body}) =>
-      _send(url, headers, (u, h) => _client.post(u, headers: h, body: body));
+      {Map<String, String>? headers, Object? body}) async {
+    final res = await _send(
+        url, headers, (u, h) => _client.post(u, headers: h, body: body));
+    _noteChange(res);
+    return res;
+  }
+
+  /// Goes up after every successful save or delete; screens listen to it
+  /// (see LiveRefresh) so they never show stale rows.
+  static final ValueNotifier<int> dataVersion = ValueNotifier(0);
+
+  static void _noteChange(http.Response res) {
+    if (res.statusCode == 200 && res.body.contains('"status":true')) {
+      dataVersion.value++;
+    }
+  }
 
   // --- SESSION ---
   static Future<bool>? _refreshing;
@@ -371,6 +386,36 @@ class ApiService {
     final res = await http.Response.fromStream(
         await _client.send(request).timeout(const Duration(seconds: 60)));
     if (res.statusCode == 401) onUnauthorized?.call();
+    _noteChange(res);
+    return jsonDecode(res.body);
+  }
+
+  // --- COMPANY SETTINGS (admin) ---
+  static Future<Map<String, dynamic>> getCompanySettings() async {
+    final response = await _get(Uri.parse('$baseUrl/company_settings'),
+        headers: await _getHeaders());
+    return jsonDecode(response.body);
+  }
+
+  static Future<Map<String, dynamic>> saveCompanySettings(
+      Map<String, dynamic> data) async {
+    final response = await _post(Uri.parse('$baseUrl/company_settings'),
+        headers: await _getHeaders(), body: jsonEncode(data));
+    return jsonDecode(response.body);
+  }
+
+  /// Uploads [filePath] (a PNG or JPG) as the company logo.
+  static Future<Map<String, dynamic>> uploadCompanyLogo(String filePath) async {
+    final headers = await _getHeaders();
+    headers.remove('Content-Type'); // multipart sets its own
+    final request = http.MultipartRequest(
+        'POST', Uri.parse('$baseUrl/company_logo'))
+      ..headers.addAll(headers)
+      ..files.add(await http.MultipartFile.fromPath('logo', filePath));
+    final res = await http.Response.fromStream(
+        await _client.send(request).timeout(const Duration(seconds: 60)));
+    if (res.statusCode == 401) onUnauthorized?.call();
+    _noteChange(res);
     return jsonDecode(res.body);
   }
 
@@ -572,6 +617,7 @@ class ApiService {
       final streamedResponse =
           await request.send().timeout(const Duration(seconds: 60));
       final response = await http.Response.fromStream(streamedResponse);
+      _noteChange(response);
       return jsonDecode(response.body);
     } else {
       final response = await _post(

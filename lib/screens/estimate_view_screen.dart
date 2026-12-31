@@ -8,6 +8,7 @@ import '../widgets/animated_entry.dart';
 import '../widgets/empty_state.dart';
 import 'add_invoice_screen.dart';
 import 'invoice_view_screen.dart';
+import '../utils/live_refresh.dart';
 
 class EstimateViewScreen extends StatefulWidget {
   final String estimateId;
@@ -17,7 +18,11 @@ class EstimateViewScreen extends StatefulWidget {
   State<EstimateViewScreen> createState() => _EstimateViewScreenState();
 }
 
-class _EstimateViewScreenState extends State<EstimateViewScreen> {
+class _EstimateViewScreenState extends State<EstimateViewScreen>
+    with LiveRefresh<EstimateViewScreen> {
+  @override
+  void onDataChanged() => _fetch();
+
   bool _isLoading = true;
   Map<String, dynamic>? _est;
 
@@ -67,6 +72,13 @@ class _EstimateViewScreenState extends State<EstimateViewScreen> {
     if (!await launchUrl(Uri(scheme: 'tel', path: phone)) && mounted)
       _snack('Could not open dialer');
   }
+
+  Future<void> _viewPdf() => viewDocumentPdf(
+        context,
+        endpoint: 'estimate_pdf',
+        id: widget.estimateId,
+        fileName: estimateNumber(_est!['prefix'], _est!['number']),
+      );
 
   Future<void> _pdf() => shareDocumentPdf(
         context,
@@ -309,8 +321,10 @@ class _EstimateViewScreenState extends State<EstimateViewScreen> {
             Icons.chat_rounded, 'WhatsApp', const Color(0xFF25D366), _whatsApp),
         if (hasPhone)
           _action(Icons.call_rounded, 'Call', const Color(0xFF1E88E5), _call),
-        _action(
-            Icons.picture_as_pdf_rounded, 'PDF', const Color(0xFFF57C00), _pdf),
+        _action(Icons.visibility_rounded, 'View PDF', const Color(0xFF7C3AED),
+            _viewPdf),
+        _action(Icons.picture_as_pdf_rounded, 'Share PDF',
+            const Color(0xFFF57C00), _pdf),
       ]),
     );
   }

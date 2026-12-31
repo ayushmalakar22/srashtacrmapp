@@ -205,6 +205,7 @@ class _ItemSheetState extends State<ItemSheet> {
                       const TextInputType.numberWithOptions(decimal: true),
                   decoration: InputDecoration(
                       labelText: 'Rate - ${c['name']}',
+                      helperText: 'Blank = converted by exchange rate',
                       prefixText: '${c['symbol']} '),
                 ),
               ],

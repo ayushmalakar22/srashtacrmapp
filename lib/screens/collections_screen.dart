@@ -4,6 +4,7 @@ import '../utils/paged_list.dart';
 import '../widgets/empty_state.dart';
 import '../widgets/paged_footer.dart';
 import 'invoice_view_screen.dart';
+import '../utils/live_refresh.dart';
 
 /// Payments received this month: the list behind the dashboard card.
 class CollectionsScreen extends StatefulWidget {
@@ -14,7 +15,11 @@ class CollectionsScreen extends StatefulWidget {
   State<CollectionsScreen> createState() => _CollectionsScreenState();
 }
 
-class _CollectionsScreenState extends State<CollectionsScreen> {
+class _CollectionsScreenState extends State<CollectionsScreen>
+    with LiveRefresh<CollectionsScreen> {
+  @override
+  void onDataChanged() => _list.refresh(silent: true);
+
   late final PagedList _list = PagedList((offset, limit) =>
       ApiService.getCollections(
           offset: offset, limit: limit, currency: widget.currencyId));

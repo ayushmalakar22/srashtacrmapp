@@ -14,6 +14,7 @@ import '../utils/paged_list.dart';
 import '../widgets/list_filters.dart';
 import '../widgets/paged_footer.dart';
 import '../widgets/sort_button.dart';
+import '../utils/live_refresh.dart';
 
 class CustomersScreen extends StatefulWidget {
   /// '1' when opened from the dashboard's Active Customers card.
@@ -24,7 +25,11 @@ class CustomersScreen extends StatefulWidget {
   State<CustomersScreen> createState() => _CustomersScreenState();
 }
 
-class _CustomersScreenState extends State<CustomersScreen> {
+class _CustomersScreenState extends State<CustomersScreen>
+    with LiveRefresh<CustomersScreen> {
+  @override
+  void onDataChanged() => _fetchCustomers();
+
   late final PagedList _list =
       PagedList((offset, limit) => ApiService.getCustomers(
             offset: offset,

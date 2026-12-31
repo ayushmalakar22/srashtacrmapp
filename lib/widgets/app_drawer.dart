@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../screens/company_settings_screen.dart';
 import 'package:provider/provider.dart';
 import '../providers/auth_provider.dart';
 import '../screens/estimates_screen.dart';
@@ -112,14 +113,27 @@ class AppDrawer extends StatelessWidget {
           Padding(
             padding: EdgeInsets.fromLTRB(
                 12, 8, 12, MediaQuery.of(context).padding.bottom + 8),
-            child: _DrawerTile(
-              icon: Icons.logout,
-              color: cs.error,
-              title: 'Logout',
-              onTap: () {
-                Navigator.of(context).pop();
-                auth.logout();
-              },
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                if (auth.canEditCompany)
+                  _DrawerTile(
+                    icon: Icons.settings_outlined,
+                    color: const Color(0xFF0D9488),
+                    title: 'Company Settings',
+                    onTap: () =>
+                        _open(context, const CompanySettingsScreen()),
+                  ),
+                _DrawerTile(
+                  icon: Icons.logout,
+                  color: cs.error,
+                  title: 'Logout',
+                  onTap: () {
+                    Navigator.of(context).pop();
+                    auth.logout();
+                  },
+                ),
+              ],
             ),
           ),
         ],

@@ -21,6 +21,7 @@ dependencies:
   path_provider: ^2.1.6
   share_plus: ^10.1.4
   flutter_secure_storage: ^10.3.4
+  pdfx: ^2.11.1
 
 dev_dependencies:
   flutter_test:

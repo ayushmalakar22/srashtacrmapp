@@ -45,6 +45,7 @@ class AuthProvider with ChangeNotifier, WidgetsBindingObserver {
   bool get canEditCustomer => _permissions['customers']?['edit'] == true;
   bool get canDeleteCustomer => _permissions['customers']?['delete'] == true;
 
+  bool get canEditCompany => _permissions['company']?['edit'] == true;
   bool get canViewItems => _permissions['items']?['view'] == true;
   bool get canCreateItem => _permissions['items']?['create'] == true;
   bool get canEditItem => _permissions['items']?['edit'] == true;

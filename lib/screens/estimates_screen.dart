@@ -12,6 +12,7 @@ import '../widgets/paged_footer.dart';
 import '../widgets/sort_button.dart';
 import 'add_invoice_screen.dart';
 import 'estimate_view_screen.dart';
+import '../utils/live_refresh.dart';
 
 class EstimatesScreen extends StatefulWidget {
   const EstimatesScreen({super.key});
@@ -20,7 +21,11 @@ class EstimatesScreen extends StatefulWidget {
   State<EstimatesScreen> createState() => _EstimatesScreenState();
 }
 
-class _EstimatesScreenState extends State<EstimatesScreen> {
+class _EstimatesScreenState extends State<EstimatesScreen>
+    with LiveRefresh<EstimatesScreen> {
+  @override
+  void onDataChanged() => _fetch();
+
   late final PagedList _list =
       PagedList((offset, limit) => ApiService.getEstimates(
             offset: offset,

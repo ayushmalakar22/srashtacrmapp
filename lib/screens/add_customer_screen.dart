@@ -300,6 +300,21 @@ class _AddCustomerScreenState extends State<AddCustomerScreen>
     }
   }
 
+  void _copyAddressToBilling() {
+    setState(() {
+      _billingStreetController.text = _addressController.text;
+      _billingCityController.text = _cityController.text;
+      _billingStateController.text = _stateController.text;
+      _billingZipController.text = _zipController.text;
+      _billingCountry = _selectedCountry;
+    });
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(
+          content: Text('Address copied to Billing!'),
+          duration: Duration(seconds: 2)),
+    );
+  }
+
   void _copyBillingToShipping() {
     setState(() {
       _shippingStreetController.text = _billingStreetController.text;
@@ -583,6 +598,7 @@ class _AddCustomerScreenState extends State<AddCustomerScreen>
             children: [
               TextFormField(
                 controller: _companyController,
+                textCapitalization: TextCapitalization.words,
                 readOnly: widget.readOnly,
                 decoration: _inputDecor('Company *'),
                 validator: (value) =>
@@ -590,8 +606,8 @@ class _AddCustomerScreenState extends State<AddCustomerScreen>
               ),
               TextFormField(
                 controller: _phoneController,
+                keyboardType: TextInputType.phone,
                 readOnly: widget.readOnly,
-                keyboardType: TextInputType.text,
                 decoration: _inputDecor('Phone'),
               ),
             ],
@@ -603,12 +619,14 @@ class _AddCustomerScreenState extends State<AddCustomerScreen>
             children: [
               TextFormField(
                 controller: _addressController,
+                textCapitalization: TextCapitalization.sentences,
                 readOnly: widget.readOnly,
                 maxLines: 2,
                 decoration: _inputDecor('Address'),
               ),
               TextFormField(
                 controller: _cityController,
+                textCapitalization: TextCapitalization.words,
                 readOnly: widget.readOnly,
                 decoration: _inputDecor('City'),
               ),
@@ -617,6 +635,7 @@ class _AddCustomerScreenState extends State<AddCustomerScreen>
                   Expanded(
                     child: TextFormField(
                       controller: _stateController,
+                      textCapitalization: TextCapitalization.words,
                       readOnly: widget.readOnly,
                       decoration: _inputDecor('State'),
                     ),
@@ -625,6 +644,7 @@ class _AddCustomerScreenState extends State<AddCustomerScreen>
                   Expanded(
                     child: TextFormField(
                       controller: _zipController,
+                      keyboardType: TextInputType.number,
                       readOnly: widget.readOnly,
                       decoration: _inputDecor('Zip Code'),
                     ),
@@ -666,6 +686,8 @@ class _AddCustomerScreenState extends State<AddCustomerScreen>
                 const SizedBox(height: 8),
                 TextFormField(
                   controller: _vatController,
+                  textCapitalization: TextCapitalization.characters,
+                  autocorrect: false,
                   readOnly: widget.readOnly,
                   decoration: _inputDecor('GST Number'),
                 ),
@@ -770,13 +792,27 @@ class _AddCustomerScreenState extends State<AddCustomerScreen>
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        const Text('Billing Address',
-            style: TextStyle(
-                fontSize: 18, fontWeight: FontWeight.bold, color: Colors.blue)),
+        Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            const Text('Billing Address',
+                style: TextStyle(
+                    fontSize: 18,
+                    fontWeight: FontWeight.bold,
+                    color: Colors.blue)),
+            if (!widget.readOnly)
+              TextButton.icon(
+                onPressed: _copyAddressToBilling,
+                icon: const Icon(Icons.copy, size: 16),
+                label: const Text('Copy Address'),
+              ),
+          ],
+        ),
         const Divider(),
         const SizedBox(height: 8),
         TextFormField(
           controller: _billingStreetController,
+          textCapitalization: TextCapitalization.sentences,
           readOnly: widget.readOnly,
           maxLines: 2,
           decoration: _inputDecor('Street'),
@@ -784,6 +820,7 @@ class _AddCustomerScreenState extends State<AddCustomerScreen>
         const SizedBox(height: 16),
         TextFormField(
           controller: _billingCityController,
+          textCapitalization: TextCapitalization.words,
           readOnly: widget.readOnly,
           decoration: _inputDecor('City'),
         ),
@@ -793,6 +830,7 @@ class _AddCustomerScreenState extends State<AddCustomerScreen>
             Expanded(
               child: TextFormField(
                 controller: _billingStateController,
+                textCapitalization: TextCapitalization.words,
                 readOnly: widget.readOnly,
                 decoration: _inputDecor('State'),
               ),
@@ -801,6 +839,7 @@ class _AddCustomerScreenState extends State<AddCustomerScreen>
             Expanded(
               child: TextFormField(
                 controller: _billingZipController,
+                keyboardType: TextInputType.number,
                 readOnly: widget.readOnly,
                 decoration: _inputDecor('Zip Code'),
               ),
@@ -838,6 +877,7 @@ class _AddCustomerScreenState extends State<AddCustomerScreen>
         const SizedBox(height: 8),
         TextFormField(
           controller: _shippingStreetController,
+          textCapitalization: TextCapitalization.sentences,
           readOnly: widget.readOnly,
           maxLines: 2,
           decoration: _inputDecor('Street'),
@@ -845,6 +885,7 @@ class _AddCustomerScreenState extends State<AddCustomerScreen>
         const SizedBox(height: 16),
         TextFormField(
           controller: _shippingCityController,
+          textCapitalization: TextCapitalization.words,
           readOnly: widget.readOnly,
           decoration: _inputDecor('City'),
         ),
@@ -854,6 +895,7 @@ class _AddCustomerScreenState extends State<AddCustomerScreen>
             Expanded(
               child: TextFormField(
                 controller: _shippingStateController,
+                textCapitalization: TextCapitalization.words,
                 readOnly: widget.readOnly,
                 decoration: _inputDecor('State'),
               ),
@@ -862,6 +904,7 @@ class _AddCustomerScreenState extends State<AddCustomerScreen>
             Expanded(
               child: TextFormField(
                 controller: _shippingZipController,
+                keyboardType: TextInputType.number,
                 readOnly: widget.readOnly,
                 decoration: _inputDecor('Zip Code'),
               ),

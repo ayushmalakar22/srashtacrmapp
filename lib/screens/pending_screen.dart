@@ -9,6 +9,7 @@ import '../utils/paged_list.dart';
 import '../widgets/empty_state.dart';
 import '../widgets/paged_footer.dart';
 import 'invoice_view_screen.dart';
+import '../utils/live_refresh.dart';
 
 /// Who owes money: pending balance per customer, biggest first, with one-tap
 /// WhatsApp / call reminders.
@@ -19,7 +20,11 @@ class PendingScreen extends StatefulWidget {
   State<PendingScreen> createState() => _PendingScreenState();
 }
 
-class _PendingScreenState extends State<PendingScreen> {
+class _PendingScreenState extends State<PendingScreen>
+    with LiveRefresh<PendingScreen> {
+  @override
+  void onDataChanged() => _list.refresh(silent: true);
+
   late final PagedList _list = PagedList(_fetchPage);
   Map<String, dynamic>? _data; // totals + currency info of the latest answer
   String? _currencyId; // null = the base currency

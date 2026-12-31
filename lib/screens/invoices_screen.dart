@@ -14,6 +14,7 @@ import '../widgets/list_filters.dart';
 import '../widgets/paged_footer.dart';
 import '../widgets/record_payment_sheet.dart';
 import '../widgets/sort_button.dart';
+import '../utils/live_refresh.dart';
 
 class InvoicesScreen extends StatefulWidget {
   /// Set to show only one customer's invoices (opened from the Customers list).
@@ -37,7 +38,11 @@ class InvoicesScreen extends StatefulWidget {
   State<InvoicesScreen> createState() => _InvoicesScreenState();
 }
 
-class _InvoicesScreenState extends State<InvoicesScreen> {
+class _InvoicesScreenState extends State<InvoicesScreen>
+    with LiveRefresh<InvoicesScreen> {
+  @override
+  void onDataChanged() => _fetchInvoices();
+
   late final PagedList _list =
       PagedList((offset, limit) => ApiService.getInvoices(
             offset: offset,

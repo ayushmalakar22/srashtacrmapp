@@ -36,15 +36,22 @@ class SrashtaCrmApp extends StatelessWidget {
       title: 'SrashtaSoft CRM',
       debugShowCheckedModeBanner: false,
       // Keep content readable on tablets / landscape: centered, max 720 wide.
-      builder: (context, child) => ColoredBox(
-        color: const Color(0xFFF4F6FA),
-        child: Center(
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 720),
-            child: child,
+      // Also here for every screen, popup and bottom sheet: a tap on empty
+      // space closes the keyboard (and a scroll does, see scrollBehavior).
+      builder: (context, child) => GestureDetector(
+        onTap: () => FocusManager.instance.primaryFocus?.unfocus(),
+        child: ColoredBox(
+          color: const Color(0xFFF4F6FA),
+          child: Center(
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 720),
+              child: child,
+            ),
           ),
         ),
       ),
+      scrollBehavior: const MaterialScrollBehavior().copyWith(
+          keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag),
       theme: ThemeData(
         useMaterial3: true,
         colorScheme: ColorScheme.fromSeed(

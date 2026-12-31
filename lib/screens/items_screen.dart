@@ -8,6 +8,7 @@ import '../widgets/empty_state.dart';
 import '../utils/paged_list.dart';
 import '../widgets/item_sheet.dart';
 import '../widgets/paged_footer.dart';
+import '../utils/live_refresh.dart';
 
 class ItemsScreen extends StatefulWidget {
   const ItemsScreen({super.key});
@@ -16,7 +17,11 @@ class ItemsScreen extends StatefulWidget {
   State<ItemsScreen> createState() => _ItemsScreenState();
 }
 
-class _ItemsScreenState extends State<ItemsScreen> {
+class _ItemsScreenState extends State<ItemsScreen>
+    with LiveRefresh<ItemsScreen> {
+  @override
+  void onDataChanged() => _fetch();
+
   late final PagedList _list = PagedList(_fetchPage);
   final _searchController = TextEditingController();
   final _scroll = ScrollController();

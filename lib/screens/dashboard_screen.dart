@@ -8,6 +8,7 @@ import '../widgets/currency_selector.dart';
 import 'collections_screen.dart';
 import 'customers_screen.dart';
 import 'invoices_screen.dart';
+import '../utils/live_refresh.dart';
 
 class DashboardScreen extends StatefulWidget {
   const DashboardScreen({super.key});
@@ -16,7 +17,11 @@ class DashboardScreen extends StatefulWidget {
   State<DashboardScreen> createState() => _DashboardScreenState();
 }
 
-class _DashboardScreenState extends State<DashboardScreen> {
+class _DashboardScreenState extends State<DashboardScreen>
+    with LiveRefresh<DashboardScreen> {
+  @override
+  void onDataChanged() => _fetchStats();
+
   Map<String, dynamic>? _stats;
   String? _currencyId; // null = the base currency
   bool _isLoading = true;
@@ -60,7 +65,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
   /// Opens the list behind a card, then reloads the totals on return.
   void _open(Widget screen) {
     Navigator.push(context, MaterialPageRoute(builder: (_) => screen))
-        .then((_) => _fetchStats());
+        ;
   }
 
   void _openInvoices(String status, String title) => _open(InvoicesScreen(

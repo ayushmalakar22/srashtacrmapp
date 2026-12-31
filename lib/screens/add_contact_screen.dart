@@ -273,12 +273,12 @@ class _AddContactScreenState extends State<AddContactScreen> {
                   ),
                   TextFormField(
                     controller: _phoneController,
-                    keyboardType: TextInputType
-                        .text, // Changed from phone to text to fix emulator backspace bug
+                    keyboardType: TextInputType.phone,
                     decoration: _inputDecor('Phone'),
                   ),
                   TextFormField(
                     controller: _titleController,
+                    textCapitalization: TextCapitalization.words,
                     decoration: _inputDecor('Position / Title'),
                   ),
                 ],

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../services/api_service.dart';
+import '../utils/currency_convert.dart';
 import 'package:provider/provider.dart';
 import '../providers/auth_provider.dart';
 import '../widgets/form_section.dart';
@@ -36,6 +37,8 @@ class _AddInvoiceScreenState extends State<AddInvoiceScreen> {
   String? _selectedCustomer;
   String? _selectedCustomerName;
   String? _selectedCurrency;
+  String? _baseCurrency;
+  Map _exchangeRates = {};
   String? _selectedSaleAgent;
   // Not exposed in the UI (no "Discount Type" selector) - 'before_tax' is
   // the sensible default if staff types a discount amount in the totals row.
@@ -115,15 +118,24 @@ class _AddInvoiceScreenState extends State<AddInvoiceScreen> {
         _taxes = data['taxes'] ?? [];
         _staff = data['staff'] ?? [];
         _countries = data['countries'] ?? [];
+        // PHP sends an empty map as []
+        _exchangeRates =
+            data['exchange_rates'] is Map ? data['exchange_rates'] : {};
 
         if (_currencies.isNotEmpty) {
           _selectedCurrency = _currencies
               .firstWhere((c) => c['isdefault'] == '1',
                   orElse: () => _currencies[0])['id']
               .toString();
+          _baseCurrency = _selectedCurrency;
         }
 
         if (widget.invoiceId == null) {
+          final defaults =
+              data['default_texts']?[widget.isEstimate ? 'estimate' : 'invoice'];
+          _clientNoteController.text = '${defaults?['clientnote'] ?? ''}';
+          _termsController.text = '${defaults?['terms'] ?? ''}';
+
           _invoicePrefix = data['invoice_prefix']?.toString() ?? 'INV-';
           final nextNum = data['next_invoice_number']?.toString() ?? '1';
           _invoiceNumberController.text = nextNum.padLeft(6, '0');
@@ -343,6 +355,10 @@ class _AddInvoiceScreenState extends State<AddInvoiceScreen> {
     );
     if (item == null || !mounted) return;
     setSheetState(() => _fillFromCatalogItem(item));
+    if (itemRateIn(item, _selectedCurrency, _baseCurrency, _exchangeRates) ==
+        null) {
+      _warnNoRate();
+    }
   }
 
   /// Add or edit a single invoice item in a bottom sheet instead of a
@@ -424,7 +440,8 @@ class _AddInvoiceScreenState extends State<AddInvoiceScreen> {
                           child: TextFormField(
                             controller: _stagingQtyCtrl,
                             decoration: _inputDecor('Qty'),
-                            keyboardType: TextInputType.number,
+                            keyboardType: const TextInputType.numberWithOptions(
+                                decimal: true),
                             onChanged: (v) => setSheetState(() {}),
                           ),
                         ),
@@ -433,7 +450,8 @@ class _AddInvoiceScreenState extends State<AddInvoiceScreen> {
                           child: TextFormField(
                             controller: _stagingRateCtrl,
                             decoration: _inputDecor('Rate'),
-                            keyboardType: TextInputType.number,
+                            keyboardType: const TextInputType.numberWithOptions(
+                                decimal: true),
                             onChanged: (v) => setSheetState(() {}),
                           ),
                         ),
@@ -598,7 +616,9 @@ class _AddInvoiceScreenState extends State<AddInvoiceScreen> {
         // Also update currency if customer has a default currency
         if (customer['default_currency'] != null &&
             customer['default_currency'].toString() != '0') {
-          _selectedCurrency = customer['default_currency'].toString();
+          _changeCurrency(customer['default_currency'].toString());
+        } else if (_baseCurrency != null) {
+          _changeCurrency(_baseCurrency!);
         }
       });
     }
@@ -741,20 +761,46 @@ class _AddInvoiceScreenState extends State<AddInvoiceScreen> {
     return '\$';
   }
 
-  double _getItemRate(Map<String, dynamic> item) {
-    if (_selectedCurrency != null) {
-      final currencyKey = 'rate_currency_$_selectedCurrency';
-      if (item[currencyKey] != null &&
-          item[currencyKey].toString().isNotEmpty &&
-          item[currencyKey].toString() != '0' &&
-          item[currencyKey].toString() != '0.00') {
-        return double.tryParse(item[currencyKey].toString()) ?? 0.0;
-      }
+  /// 0 when there is no price for this currency (see [_warnNoRate]); never the
+  /// base amount under another currency's symbol.
+  double _getItemRate(Map<String, dynamic> item) =>
+      itemRateIn(item, _selectedCurrency, _baseCurrency, _exchangeRates) ?? 0;
+
+  String get _currencyName {
+    for (final c in _currencies) {
+      if (c['id'].toString() == _selectedCurrency) return '${c['name']}';
     }
-    if (item['rate'] != null) {
-      return double.tryParse(item['rate'].toString()) ?? 0.0;
+    return 'this currency';
+  }
+
+  void _warnNoRate() {
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+        duration: const Duration(seconds: 6),
+        content: Text('No exchange rate for $_currencyName. Enter the amount '
+            'yourself, or ask the admin to set it in Company Settings.')));
+  }
+
+  /// The customer's currency differs: convert what is already on the form.
+  void _changeCurrency(String to) {
+    final from = _selectedCurrency;
+    if (from == to) return;
+    _selectedCurrency = to;
+    double? conv(double v) =>
+        convertAmount(v, _exchangeRates, from, to, _baseCurrency);
+    if (conv(1) == null) {
+      if (_invoiceItems.isNotEmpty) _warnNoRate();
+      return;
     }
-    return 0.0;
+    for (final item in _invoiceItems) {
+      item['rate'] = conv(item['rate'] as double);
+    }
+    for (final c in [
+      _adjustmentController,
+      if (_discountSymbol != '%') _discountController,
+    ]) {
+      final v = double.tryParse(c.text) ?? 0;
+      if (v != 0) c.text = conv(v)!.toStringAsFixed(2);
+    }
   }
 
   double get _subTotal {
@@ -1076,6 +1122,27 @@ class _AddInvoiceScreenState extends State<AddInvoiceScreen> {
                             big: true),
                       ],
                     ),
+                    FormSection(
+                      index: 3,
+                      title: 'Notes & Terms (printed on PDF)',
+                      icon: Icons.notes_outlined,
+                      children: [
+                        TextFormField(
+                          controller: _clientNoteController,
+                          minLines: 2,
+                          maxLines: 6,
+                          textCapitalization: TextCapitalization.sentences,
+                          decoration: _inputDecor('Client Note'),
+                        ),
+                        TextFormField(
+                          controller: _termsController,
+                          minLines: 3,
+                          maxLines: 10,
+                          textCapitalization: TextCapitalization.sentences,
+                          decoration: _inputDecor('Terms & Conditions'),
+                        ),
+                      ],
+                    ),
                     const SizedBox(height: 24),
                   ],
                 ),
@@ -1221,14 +1288,17 @@ class _AddInvoiceScreenState extends State<AddInvoiceScreen> {
                   const SizedBox(height: 8),
                   TextFormField(
                       controller: billCityCtrl,
+                      textCapitalization: TextCapitalization.words,
                       decoration: _inputDecor('City')),
                   const SizedBox(height: 8),
                   TextFormField(
                       controller: billStateCtrl,
+                      textCapitalization: TextCapitalization.words,
                       decoration: _inputDecor('State')),
                   const SizedBox(height: 8),
                   TextFormField(
                       controller: billZipCtrl,
+                      keyboardType: TextInputType.number,
                       decoration: _inputDecor('Zip Code')),
                   const SizedBox(height: 8),
                   SearchableSelectField(
@@ -1279,14 +1349,17 @@ class _AddInvoiceScreenState extends State<AddInvoiceScreen> {
                     const SizedBox(height: 8),
                     TextFormField(
                         controller: shipCityCtrl,
+                        textCapitalization: TextCapitalization.words,
                         decoration: _inputDecor('City')),
                     const SizedBox(height: 8),
                     TextFormField(
                         controller: shipStateCtrl,
+                        textCapitalization: TextCapitalization.words,
                         decoration: _inputDecor('State')),
                     const SizedBox(height: 8),
                     TextFormField(
                         controller: shipZipCtrl,
+                        keyboardType: TextInputType.number,
                         decoration: _inputDecor('Zip Code')),
                     const SizedBox(height: 8),
                     SearchableSelectField(

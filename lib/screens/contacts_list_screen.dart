@@ -5,6 +5,7 @@ import 'package:provider/provider.dart';
 import '../providers/auth_provider.dart';
 import '../services/api_service.dart';
 import 'add_contact_screen.dart';
+import '../utils/live_refresh.dart';
 
 class ContactsListScreen extends StatefulWidget {
   final String customerId;
@@ -14,7 +15,11 @@ class ContactsListScreen extends StatefulWidget {
   State<ContactsListScreen> createState() => _ContactsListScreenState();
 }
 
-class _ContactsListScreenState extends State<ContactsListScreen> {
+class _ContactsListScreenState extends State<ContactsListScreen>
+    with LiveRefresh<ContactsListScreen> {
+  @override
+  void onDataChanged() => _fetchContacts(silent: true);
+
   List<dynamic> _contacts = [];
   bool _isLoading = true;
 
@@ -24,8 +29,8 @@ class _ContactsListScreenState extends State<ContactsListScreen> {
     _fetchContacts();
   }
 
-  Future<void> _fetchContacts() async {
-    setState(() => _isLoading = true);
+  Future<void> _fetchContacts({bool silent = false}) async {
+    if (!silent) setState(() => _isLoading = true);
     try {
       final response = await ApiService.getContacts(widget.customerId);
       if (!mounted) return;
