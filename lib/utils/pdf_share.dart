@@ -6,6 +6,42 @@ import 'package:share_plus/share_plus.dart';
 import '../screens/pdf_view_screen.dart';
 import '../services/api_service.dart';
 
+/// What the PDF button offers: view it in the app, or share the file.
+Future<void> showPdfOptions(
+  BuildContext context, {
+  required String endpoint,
+  required String id,
+  required String fileName, // without .pdf
+  String? text,
+}) async {
+  final view = await showModalBottomSheet<bool>(
+    context: context,
+    showDragHandle: true,
+    builder: (ctx) => SafeArea(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          ListTile(
+            leading: const Icon(Icons.visibility_outlined),
+            title: const Text('View PDF'),
+            onTap: () => Navigator.pop(ctx, true),
+          ),
+          ListTile(
+            leading: const Icon(Icons.share_outlined),
+            title: const Text('Share PDF'),
+            onTap: () => Navigator.pop(ctx, false),
+          ),
+          const SizedBox(height: 8),
+        ],
+      ),
+    ),
+  );
+  if (view == null || !context.mounted) return;
+  final open = view ? viewDocumentPdf : shareDocumentPdf;
+  await open(context,
+      endpoint: endpoint, id: id, fileName: fileName, text: text);
+}
+
 /// Opens a document PDF (`invoice_pdf` / `estimate_pdf`) inside the app.
 Future<void> viewDocumentPdf(
   BuildContext context, {

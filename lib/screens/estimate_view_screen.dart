@@ -73,14 +73,7 @@ class _EstimateViewScreenState extends State<EstimateViewScreen>
       _snack('Could not open dialer');
   }
 
-  Future<void> _viewPdf() => viewDocumentPdf(
-        context,
-        endpoint: 'estimate_pdf',
-        id: widget.estimateId,
-        fileName: estimateNumber(_est!['prefix'], _est!['number']),
-      );
-
-  Future<void> _pdf() => shareDocumentPdf(
+  Future<void> _pdf() => showPdfOptions(
         context,
         endpoint: 'estimate_pdf',
         id: widget.estimateId,
@@ -241,9 +234,11 @@ class _EstimateViewScreenState extends State<EstimateViewScreen>
                   backgroundColor: color.withValues(alpha: 0.12),
                   child: Icon(icon, color: color, size: 21)),
               const SizedBox(height: 6),
-              Text(label,
-                  style: const TextStyle(
-                      fontSize: 12, fontWeight: FontWeight.w600)),
+              FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Text(label,
+                      style: const TextStyle(
+                          fontSize: 12, fontWeight: FontWeight.w600))),
             ]),
           ),
         ),
@@ -321,10 +316,8 @@ class _EstimateViewScreenState extends State<EstimateViewScreen>
             Icons.chat_rounded, 'WhatsApp', const Color(0xFF25D366), _whatsApp),
         if (hasPhone)
           _action(Icons.call_rounded, 'Call', const Color(0xFF1E88E5), _call),
-        _action(Icons.visibility_rounded, 'View PDF', const Color(0xFF7C3AED),
-            _viewPdf),
-        _action(Icons.picture_as_pdf_rounded, 'Share PDF',
-            const Color(0xFFF57C00), _pdf),
+        _action(
+            Icons.picture_as_pdf_rounded, 'PDF', const Color(0xFFF57C00), _pdf),
       ]),
     );
   }

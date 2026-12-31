@@ -145,21 +145,10 @@ class _InvoiceViewScreenState extends State<InvoiceViewScreen>
     }
   }
 
-  Future<void> _viewPdf() async {
+  Future<void> _pdf() async {
     if (_invoice == null) return;
     final num = '${_invoice!['prefix'] ?? ''}${_invoice!['number'] ?? ''}';
-    await viewDocumentPdf(
-      context,
-      endpoint: 'invoice_pdf',
-      id: widget.invoiceId,
-      fileName: num.isEmpty ? 'Invoice' : num,
-    );
-  }
-
-  Future<void> _downloadPdf() async {
-    if (_invoice == null) return;
-    final num = '${_invoice!['prefix'] ?? ''}${_invoice!['number'] ?? ''}';
-    await shareDocumentPdf(
+    await showPdfOptions(
       context,
       endpoint: 'invoice_pdf',
       id: widget.invoiceId,
@@ -433,9 +422,12 @@ class _InvoiceViewScreenState extends State<InvoiceViewScreen>
                 child: Icon(icon, color: color, size: 21),
               ),
               const SizedBox(height: 6),
-              Text(label,
-                  style: const TextStyle(
-                      fontSize: 12, fontWeight: FontWeight.w600)),
+              FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Text(label,
+                    style: const TextStyle(
+                        fontSize: 12, fontWeight: FontWeight.w600)),
+              ),
             ],
           ),
         ),
@@ -457,10 +449,8 @@ class _InvoiceViewScreenState extends State<InvoiceViewScreen>
           if ((_invoice!['client_phone'] ?? '').toString().trim().isNotEmpty)
             _actionButton(
                 Icons.call_rounded, 'Call', const Color(0xFF1E88E5), _call),
-          _actionButton(Icons.visibility_rounded, 'View PDF',
-              const Color(0xFF7C3AED), _viewPdf),
-          _actionButton(Icons.picture_as_pdf_rounded, 'Share PDF',
-              const Color(0xFFF57C00), _downloadPdf),
+          _actionButton(Icons.picture_as_pdf_rounded, 'PDF',
+              const Color(0xFFF57C00), _pdf),
         ],
       ),
     );
