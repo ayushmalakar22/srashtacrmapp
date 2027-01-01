@@ -6,13 +6,15 @@ import 'package:share_plus/share_plus.dart';
 import '../screens/pdf_view_screen.dart';
 import '../services/api_service.dart';
 
-/// What the PDF button offers: view it in the app, or share the file.
+/// What the PDF button offers: view it in the app, share the file,
+/// or (when [onEmail] is given) email it from the CRM.
 Future<void> showPdfOptions(
   BuildContext context, {
   required String endpoint,
   required String id,
   required String fileName, // without .pdf
   String? text,
+  VoidCallback? onEmail,
 }) async {
   final view = await showModalBottomSheet<bool>(
     context: context,
@@ -31,6 +33,15 @@ Future<void> showPdfOptions(
             title: const Text('Share PDF'),
             onTap: () => Navigator.pop(ctx, false),
           ),
+          if (onEmail != null)
+            ListTile(
+              leading: const Icon(Icons.email_outlined),
+              title: const Text('Email PDF'),
+              onTap: () {
+                Navigator.pop(ctx);
+                onEmail();
+              },
+            ),
           const SizedBox(height: 8),
         ],
       ),

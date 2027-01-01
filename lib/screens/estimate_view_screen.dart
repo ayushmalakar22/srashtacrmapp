@@ -73,11 +73,43 @@ class _EstimateViewScreenState extends State<EstimateViewScreen>
       _snack('Could not open dialer');
   }
 
+  Future<void> _sendEmail() async {
+    final email = (_est?['client_email'] ?? '').toString();
+    if (email.isEmpty) {
+      _snack(
+          'This customer has no contact with an email. Add a contact (with email) under the customer first.');
+      return;
+    }
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('Email estimate?'),
+        content: Text('It will be emailed to $email.'),
+        actions: [
+          TextButton(
+              onPressed: () => Navigator.pop(ctx, false),
+              child: const Text('Cancel')),
+          TextButton(
+              onPressed: () => Navigator.pop(ctx, true),
+              child: const Text('Send')),
+        ],
+      ),
+    );
+    if (ok != true) return;
+    try {
+      final res = await ApiService.sendEstimate(widget.estimateId);
+      if (mounted) _snack(res['message']?.toString() ?? 'Done');
+    } catch (e) {
+      if (mounted) _snack('Error: $e');
+    }
+  }
+
   Future<void> _pdf() => showPdfOptions(
         context,
         endpoint: 'estimate_pdf',
         id: widget.estimateId,
         fileName: estimateNumber(_est!['prefix'], _est!['number']),
+        onEmail: _sendEmail,
       );
 
   Future<void> _delete() async {

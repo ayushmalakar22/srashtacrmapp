@@ -153,6 +153,7 @@ class _InvoiceViewScreenState extends State<InvoiceViewScreen>
       endpoint: 'invoice_pdf',
       id: widget.invoiceId,
       fileName: num.isEmpty ? 'Invoice' : num,
+      onEmail: _invoice!['can_email'] == true ? _sendEmail : null,
     );
   }
 
@@ -443,9 +444,6 @@ class _InvoiceViewScreenState extends State<InvoiceViewScreen>
         children: [
           _actionButton(Icons.chat_rounded, 'WhatsApp', const Color(0xFF25D366),
               _shareWhatsApp),
-          if (_invoice!['can_email'] == true)
-            _actionButton(Icons.email_rounded, 'Email', const Color(0xFFEA4335),
-                _sendEmail),
           if ((_invoice!['client_phone'] ?? '').toString().trim().isNotEmpty)
             _actionButton(
                 Icons.call_rounded, 'Call', const Color(0xFF1E88E5), _call),

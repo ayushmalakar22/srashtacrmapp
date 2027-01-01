@@ -860,6 +860,16 @@ class ApiService {
     return jsonDecode(response.body);
   }
 
+  static Future<Map<String, dynamic>> sendEstimate(String estimateId) async {
+    final headers = await _getHeaders();
+    final response = await _post(
+      Uri.parse('$baseUrl/send_estimate/$estimateId'),
+      headers: headers,
+      body: jsonEncode({}),
+    );
+    return jsonDecode(response.body);
+  }
+
   // --- PENDING LEDGER ---
   /// Pending money: totals for everyone plus one page of customers
   /// (`data.customers`, `total` = customers matching [search]).
